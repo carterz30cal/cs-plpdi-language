@@ -64,9 +64,57 @@ num function fibontwo n = {
 // some may argue that this is the correct way to write a function anyway, but personally I think early-exit is fine in most cases
 ```
 
-A complete description of the language's syntax may be found in the file syntax.txt, but in general statements are semicolon-separated, functions are called using round brackets and constructors are formed using square brackets.
-Local variables are defined using the `let` keyword and a type, whereas functions use the keyword `function` instead, with the return type stated before the keyword. 
-Outputting data happens using the `emit` keyword, like this: `emit "label" (1 + 1);`. This may output literals, constructed types and partial functions.
+## Formal Syntax
+For starters, we have several metavariables:
+- `x` for variable identifiers
+- `f` for function identifiers
+- `K` for constructor names
+- `D` for type names (like the Defined constructor in the AST)
+- `t` for type variables
+- `n` for integer numbers
+- `r` for reals
+- `s` for strings
+```
+Types            T ::= num | int | float | str | bool | any | t | D[T...]
+Literals         l ::= n | r | "s" | true | false
+Patterns         p ::= _ | x | l | K[p...]
+Expressions      e ::= l | x | null 
+                    | f(e...)             this is a function call, which may be partial if there aren't enough arguments passed
+                    | K[e...]             constructor, cannot be partial
+                    | inhale "s"          read an expression from an input using this label "s", pretty insecure!
+                    | (e)                 bracketed expression (implicit in AST)
+                    | -e                  negation
+                    | e + e               addition
+                    | e - e               subtraction
+                    | e * e               multiplication
+                    | e / e               division, integer if both e's evaluate to an integer type, float division otherwise
+                    | e % e               modulo, using default Haskell ruleset
+                    | e ^ e               to the power of
+                    | !e                  not
+                    | e == e              equality
+                    | e != e              inequality
+                    | e >= e              greater than or equal
+                    | e > e               greater than
+                    | e <= e              less than or equal
+                    | e < e               less than
+                    | e && e              and (short circuiting)
+                    | e || e              or (short circuiting)
+                    Not sorted in evaluation order
+Statements       s ::= pass
+                    | let T x                                       declaration
+                    | let T x = e                                   declaration & assignment
+                    | x = e                                         assignment (checks type)
+                    | emit "s" e                                    output, with label
+                    | if (e) {S}                                    if statement
+                    | if (e) {S} else {S}                           if-else statement
+                    | for (let T x = e, e, x = e) {S}               for loop
+                    | T function f p... = {S return e;}             block function declaration with pattern
+                    | T function f p... = e                         one line function declaration with pattern
+                    | type D t... = K_1(T...) or ... or K_n(T...)   type declaration (Note: uses round brackets rather than square)
+Sequence         S ::= ε | s; S
+```
+A program is just the outermost `Sequence`.
+`...` abbreviates a set of the prefix letter, so `e...` is a list of expressions.
 
 *I haven't got round to the operational semantics yet, i spent too long working on the interpreter and parser.*
 
