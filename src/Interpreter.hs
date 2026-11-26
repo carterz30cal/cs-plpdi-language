@@ -407,18 +407,13 @@ arithmetic (NegateOp expr) context = do
         Just u -> negation u
 
 truth :: TruthyOperation Expr -> Context -> IO (Maybe Result)
-truth (TruthyValue (Literal lit)) _ = pure (Just (ResultLiteral lit))
-truth (TruthyValue (Variable name)) context = do
-    let var = variable name context
-    case var of
-        Just (t, expr) -> evaluate expr context
-        Nothing -> pure Nothing
-truth (TruthyValue _) _ = pure Nothing -- maybe there are other cases to consider???
+truth (TruthyValue e) context = evaluate e context
 truth (NotOp expr) context = do
     result <- truth expr context
     pure $ case result of
         Just (ResultLiteral (BooleanLiteral v)) -> Just (ResultLiteral (BooleanLiteral (not v)))
         _ -> Nothing
+
 truth (EqualOp left right) context = do
     l <- evaluate left context
     r <- evaluate right context
@@ -426,6 +421,7 @@ truth (EqualOp left right) context = do
     pure $ if eq
         then Just (ResultLiteral (BooleanLiteral True))
         else Just (ResultLiteral (BooleanLiteral False))
+
 truth (NotEqualOp left right) context = do
     l <- evaluate left context
     r <- evaluate right context
@@ -433,20 +429,29 @@ truth (NotEqualOp left right) context = do
     pure $ if eq
         then Just (ResultLiteral (BooleanLiteral False))
         else Just (ResultLiteral (BooleanLiteral True))
+
 truth (AndOp left right) context = do
     l <- truth left context
-    r <- truth right context
-    pure $ case (l, r) of
-        (Just (ResultLiteral (BooleanLiteral lv)), Just (ResultLiteral (BooleanLiteral rv))) ->
-            Just (ResultLiteral (BooleanLiteral (lv && rv)))
-        _ -> Nothing
+    case l of
+        Just (ResultLiteral (BooleanLiteral False)) -> pure l
+        Just (ResultLiteral (BooleanLiteral True))  -> do
+            r <- truth right context
+            pure $ case r of
+                Just (ResultLiteral (BooleanLiteral _)) -> r
+                _ -> Nothing
+        _ -> pure Nothing
+
 truth (OrOp left right) context = do
     l <- truth left context
-    r <- truth right context
-    pure $ case (l, r) of
-        (Just (ResultLiteral (BooleanLiteral lv)), Just (ResultLiteral (BooleanLiteral rv))) ->
-            Just (ResultLiteral (BooleanLiteral (lv || rv)))
-        _ -> Nothing
+    case l of
+        Just (ResultLiteral (BooleanLiteral True))  -> pure l
+        Just (ResultLiteral (BooleanLiteral False)) -> do
+            r <- truth right context
+            pure $ case r of
+                Just (ResultLiteral (BooleanLiteral _)) -> r
+                _ -> Nothing
+        _ -> pure Nothing
+
 truth (GreaterThanOp left right) context = do
     l <- arithmetic left context
     r <- arithmetic right context
@@ -541,7 +546,7 @@ body context name args =
                 Just bindings ->
                     pure (Just
                         ( functionBody
-                        , context { immutables = bindings }
+                        , context { immutables = bindings, variables = [] }
                         )
                     )
                 Nothing -> select clauses
@@ -738,7 +743,7 @@ execute (Seq (Loop condition iterator (Seq f n)) _) context = do
             return context
 
 execute (Seq (For (VariableDec t name assignment) condition iterator body) rest) context = do
-    let context' = declare name (t, assignment) (scope context)
+    let context' = declare name (t, freeze context assignment) (scope context)
     context'' <- execute (Seq (Loop condition iterator body) rest) context'
     execute rest (descope context'')
 
@@ -749,7 +754,7 @@ execute (Seq (Declare (VariableDec t name assignment)) rest) context
         case inferTypeOf context assignment of
             Just actual
                 | isJust (unification [] t actual) ->
-                    execute rest (declare name (t, assignment) context)
+                    execute rest (declare name (t, freeze context assignment) context)
             actual -> do
                 putStrLn $ "Type mismatch in declaration of " ++ name
                     ++ ": expected " ++ show t

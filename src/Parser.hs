@@ -170,7 +170,32 @@ truthy = orTruthy
 orTruthy  = chainLeft andTruthy (OrOp <$ symbol "||")
 andTruthy = chainLeft notTruthy (AndOp <$ symbol "&&")
 
+equalityOperands :: Parser Expr
+equalityOperands = choice 
+    [
+        try (Truth <$> between (symbol "(") (symbol ")") truthy)
+        construct,
+        Arithmetic <$> arithmetic,
+        stringLiteral
+    ]
+
 comparison :: Parser (TruthyOperation Expr)
+comparison = try equality <|> order
+    where
+        equality = do
+            lhs <- equalityOperands
+            op <- (EqualOp <$ symbol "==") <|> (NotEqualOp <$ symbol "!=")
+            op lhs <$> equalityOperands
+        order = do
+            lhs <- arithmetic
+            op <- choice 
+                [
+                    GreaterThanEqualOp <$ symbol ">=",
+                    GreaterThanOp      <$ symbol ">",
+                    LessThanEqualOp    <$ symbol "<=",
+                    LessThanOp         <$ symbol "<"
+                ]
+            op lhs <$> arithmetic
 comparison = do
     lhs <- arithmetic
     choice
@@ -190,9 +215,10 @@ notTruthy =
 
 
 logicAtomic :: Parser (TruthyOperation Expr)
-logicAtomic = 
-    between (symbol "(") (symbol ")") truthy <|> TruthyValue <$> bool
-
+logicAtomic =
+      between (symbol "(") (symbol ")") truthy
+  <|> TruthyValue <$> bool
+  <|> TruthyValue <$> valueExpr
 
 arithmeticParse :: Parser Expr
 arithmeticParse = do
@@ -202,7 +228,9 @@ arithmeticParse = do
 truthParse :: Parser Expr
 truthParse = do
     t <- truthy
-    pure $ Truth t
+    case t of
+        TruthyValue _ -> fail "not a boolean expression"  -- let arithmetic handle it
+        _             -> pure (Truth t)
 
 inhale :: Parser Expr
 inhale = do
