@@ -116,6 +116,8 @@ inferType _ (Arithmetic _) =
 inferType _ (Truth _) =
     pure (Basic Boolean)
 
+inferType _ (Inhale _) = pure (Basic Any)
+
 inferType context (Node expr capturedContext) =
     inferType capturedContext expr
 
@@ -706,10 +708,21 @@ execute (Seq (Emit name expr) rest) context = do
             putStrLn $ name ++ ": partial function " ++ name' ++ " (" ++ show (length args) ++ " arguments supplied)"
         Nothing -> putStrLn $ name ++ ": " ++ "failed to emit expression"
     execute rest context -- not proper input/output but i think this is good enough as a demo
+execute (Seq (Assignment name i@(Inhale _)) rest) context = do
+    value <- evaluate i context
+    let varch = guess context (Variable name)
+    case value of
+        Just (ResultLiteral lit)
+            | typeMatch (ltype lit) varch || cancast (ltype lit) varch ->
+                execute rest (update name (varch, Literal lit) context)
+        _ -> do
+            putStrLn $ "Invalid input for variable: " ++ name
+            execute rest context
+
 execute (Seq (Assignment name expr) rest) context = do
     let check = guess context expr
     let varch = guess context (Variable name)
-    if typeMatch check varch || cancast check varch then execute rest (update name (check, expr) context)
+    if typeMatch check varch || cancast check varch then execute rest (update name (varch, expr) context)
     else do
         putStrLn $ "Type mismatch in assignment to variable: " ++ name
         execute rest context
@@ -747,6 +760,14 @@ execute (Seq (For (VariableDec t name assignment) condition iterator body) rest)
     context'' <- execute (Seq (Loop condition iterator body) rest) context'
     execute rest (descope context'')
 
+execute (Seq (Declare (VariableDec t name (Inhale label))) rest) context = do
+    value <- evaluate (Inhale label) context
+    case value of
+        Just (ResultLiteral lit) | typeMatch (ltype lit) t ->
+            execute rest (declare name (t, Literal lit) context)
+        _ -> do
+            putStrLn ("Invalid input for " ++ name)
+            execute rest context
 execute (Seq (Declare (VariableDec t name assignment)) rest) context
     | isEmptyExpr assignment =
         execute rest (declare name (t, Empty) context)

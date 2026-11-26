@@ -19,6 +19,11 @@ num function fibontwo n = {
     return r;
 }
 
+// inhale only asks once when it is assigned to a variable (only on declaration)
+let int n = inhale "n: ";
+emit "a" n;
+emit "b" n;
+
 emit "result2" fibontwo(testing);
 
 list[any] function sample = Cons[1, Cons[2, Empty[]]];

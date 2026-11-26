@@ -14,6 +14,6 @@ main = do
     case parseProgram source of
         Left err  -> putStrLn (errorBundlePretty err)
         Right ast -> do
-            putStrLn (show ast)
+            -- putStrLn (show ast) -- this was just for me debugging simple programs, output is way too large and complicated now for anything useful
             _ <- execute ast exampleContext
             pure ()
