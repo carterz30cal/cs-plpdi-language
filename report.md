@@ -139,7 +139,7 @@ The parser had the most involvement, as it also delves into monad use a fair bit
 
 The preprocessor/loader was mostly AI generated, as it's not at all required for the coursework and I just thought it'd be fun.
 
-The report is entirely hand-written, and hasn't touched an AI. 
+The wording of the report is my own and hand written, but the syntax and operational semantics had some AI involvement in production. 
 
 ## Collaboration
 I did not discuss my project with any current PLPDI students. I did, however, send a very excited message to several current & former students when my parser worked for the first time and then a further message when I thought it was bugged when it actually turned out that I had just coded the fibonacci sequence in my language wrong. 
