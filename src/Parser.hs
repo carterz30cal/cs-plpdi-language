@@ -173,7 +173,7 @@ andTruthy = chainLeft notTruthy (AndOp <$ symbol "&&")
 equalityOperands :: Parser Expr
 equalityOperands = choice 
     [
-        try (Truth <$> between (symbol "(") (symbol ")") truthy)
+        try (Truth <$> between (symbol "(") (symbol ")") truthy),
         construct,
         Arithmetic <$> arithmetic,
         stringLiteral
@@ -196,16 +196,6 @@ comparison = try equality <|> order
                     LessThanOp         <$ symbol "<"
                 ]
             op lhs <$> arithmetic
-comparison = do
-    lhs <- arithmetic
-    choice
-      [ EqualOp (Arithmetic lhs) <$> (symbol "==" *> expr)
-      , NotEqualOp (Arithmetic lhs) <$> (symbol "!=" *> expr)
-      , GreaterThanEqualOp lhs <$> (symbol ">=" *> arithmetic)
-      , GreaterThanOp lhs <$> (symbol ">" *> arithmetic) -- see note below
-      , LessThanEqualOp lhs <$> (symbol "<=" *> arithmetic)
-      , LessThanOp lhs <$> (symbol "<" *> arithmetic)
-      ]
 
 notTruthy =
       (NotOp <$> (symbol "!" *> notTruthy))
