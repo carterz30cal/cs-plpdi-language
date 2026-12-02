@@ -38,6 +38,10 @@ Notes:
 
 ### Helpers
 - $arity(f)$ tells us the number of patterns on $f$.
+- $push(C)$ adds an empty outer frame to $vars$, $pop(C)$ removes the outermost frame
+- $declare(C,x,b)$ binds $x \to b$ in the outermost frame, replacing an existing binding of $x$ if one exists.
+- $freeze_C(e)$ returns $e$ if e is a literal or closure, and otherwise returns $\langle e,C\rangle$. 
+- $update(C,x,b)$ 
 
 
 
@@ -45,8 +49,10 @@ Notes:
 - $C \vdash e \to e'$: given the context $C$, expression $e$ evaluates one step to $e`$. Context is read-only here.
 - $\langle{S,C}\rangle \to \langle{S',C'}\rangle$: given a statement $S$, execute one step to the next statement $S`$ and update the context to $C'$
 
-When we get to $\langle{\epsilon, C}\rangle$, the program is finished. 
+When we get to $\langle \epsilon, C\rangle$, the program is finished. 
 Unsteppable expressions that aren't values are erroneous. In the interpreter, this evaluates to `Nothing`.
+
+## Expressions
 
 ### Variables
 $$
@@ -147,4 +153,44 @@ $$
 \textnormal{(Con)}\quad C \vdash K[e_1,\dots,e_n] \to K \langle \langle e_1,C\rangle,\dots,\langle e_n,C\rangle \rangle
 \qquad
 \textnormal{if K is declared with n fields}
+$$
+
+## Functions
+
+
+
+
+## Statements
+$$
+\textnormal{(Pass)}\quad \langle \texttt{pass};\,S,\,C \rangle \to \langle S,C\rangle
+\qquad
+\textnormal{(Pop)}\quad \langle \texttt{pop};\,S,C\rangle \to \langle S, pop(C)\rangle
+$$
+
+$$
+\textnormal{(Let)}\quad \langle \texttt{let}\,T\,x;\,S,C\rangle \to \langle S,declare(C,x,(T,null))\rangle
+$$
+
+$$
+\textnormal{(Let-Assign)}\quad \langle \texttt{let}\,T\,x=e;\,S,C\rangle \to \langle S,declare(C,x,(T, freeze_c(e)))\rangle
+\qquad \textnormal{if the inferred type of e ~ T}
+$$
+
+$$
+\textnormal{(Assign)}\quad \langle x=e;S,C\rangle \to \langle S, update(C,x,(T_x,\langle e,C\rangle))\rangle
+\qquad \textnormal{if the guessed type of e ~ T_x}
+$$
+#### Output
+$$
+\textnormal{(Emit)}\quad \langle \texttt{emit "s"}\,e;S,C \rangle \to \langle S,C\rangle \textnormal{if }C \vdash e \to v
+$$
+#### Conditionals
+$$
+\textnormal{(If-Exp)}\quad \dfrac{C \vdash e \to e'}{\langle \texttt{if }(e) \{S_1\} \texttt{else } \{S_2\};S,C\rangle \to \langle \texttt{if }(e')\{S_1\} \texttt{else }\{S_2\};S,C\rangle}
+$$
+$$
+\textnormal{(If-True)}\quad \langle \texttt{if }(\textttt{true}) \{S_1\} \texttt{else } \{S_2\};S,C\rangle \to \langle S_1\dot (pop;S), push(C)\rangle
+$$
+$$
+\textnormal{(If-False)}\quad \langle \texttt{if }(\textttt{false}) \{S_1\} \texttt{else } \{S_2\};S,C\rangle \to \langle S_2\dot (pop;S), push(C)\rangle
 $$
