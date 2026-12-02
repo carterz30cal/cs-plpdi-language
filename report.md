@@ -1,7 +1,7 @@
 # Inhale - A lazyish typed interpreted language
 [github link](https://github.com/carterz30cal/cs-plpdi-language)
 
-hash: (latest, will provide a concrete hash in final report)
+hash: 95ffa7b
 
 ## Description
 Inhale is a blend between functional and imperative languages that takes heavy inspiration from Haskell, whilst providing C-style syntax. Inhale intends to provide pure functions by ensuring arguments to functions are immutable.
