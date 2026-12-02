@@ -23,7 +23,7 @@ where
 To lookup an expression in the context, I'll write $C(x)$, which first returns $imms(x)$, if present, otherwise it'll return the variable binding in the first frame of $vars$ that contains $x$. 
 Stored expressions are closed, either by being a literal value, or through a closure $\langle{e, C'}\rangle$, which freezes the context so that the expression may be evaluated correctly.
 
-### Syntax
+## Syntax
 $$
 \begin{array}{lrcl}
 \textnormal{Closures} & c & ::= & \langle e, C \rangle \\
@@ -33,8 +33,13 @@ $$
 \end{array}
 $$
 Notes:
-- $\{S; \texttt{return} e\}$ is a function body, still within its context $C$. 
+- $\{S; \texttt{return}\ e\}$ is a function body, still within its context $C$. 
 - $\texttt{pop}$ closes up a block scope
+
+### Helpers
+- $arity(f)$ tells us the number of patterns on $f$.
+
+
 
 ## Judgement forms
 - $C \vdash e \to e'$: given the context $C$, expression $e$ evaluates one step to $e`$. Context is read-only here.
@@ -57,3 +62,24 @@ $$
 \textnormal{(Clo-Val)}\quad C \vdash \langle{v, C'}\rangle{}\to v
 $$
 
+### Arithmetic
+I'm defining $\oplus \in \{+,-,*,/,\%,\hat{}\,\}$, to be concise and avoid repetition.
+$$
+\textnormal{(Op-L)}\quad \dfrac{C \vdash e_1 \to e_1'}{C \vdash e_1 \oplus e_2 \to e_1' \oplus e_2}
+\qquad
+\textnormal{(Op-R)}\quad \dfrac{C \vdash e_2 \to e_2'}{C \vdash v_1 \oplus e_2 \to v_1 \oplus e_2'}
+$$
+$$
+\textnormal{(Op)}\quad C \vdash n_1 \oplus n_2 \to n \quad \textnormal{where } n = n_1 \oplus n_2
+$$
+Notes on op:
+- combining an integer with a float implicitly casts the integer to a float
+- / on integers is floor divison
+- % only works on integers
+- expression gets stuck if you try dividing by 0 and i will cry
+
+$$
+\textnormal{(Neg-Exp)}\quad \dfrac{C \vdash e \to e'}{C \vdash -e \to -e'}
+\qquad
+\textnormal{(Neg-Num)}\quad C \vdash -n \to (-n)
+$$
