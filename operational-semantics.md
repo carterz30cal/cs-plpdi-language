@@ -15,13 +15,13 @@ C = (\mathit{vars}, \mathit{imm}, \mathit{funcs}, \mathit{cons}, \mathit{types})
 $$
 where
 - $vars$: a stack of frames, with the innermost frame first, that each map a name to a type-expression pair
-- $imm$: the passed-in function parameters, which are immutable, which also map a name to a type-expression pair
+- $imms$: the passed-in function parameters, which are immutable, which also map a name to a type-expression pair
 - $funcs$: given a name, return the function's type and pattern clauses
 - $cons$: constructor declarations
 - $types$: type declarations
 
 To lookup an expression in the context, I'll write $C(x)$, which first returns $imms(x)$, if present, otherwise it'll return the variable binding in the first frame of $vars$ that contains $x$. 
-Stored expressions are closed, either by being a literal value, or through a closure $\langle{e, C'}\rangle$, which freezes the context so that the expression may be evaluated correctly.
+Stored expressions are closed, either by being a literal value, or through a closure $\langle e, C'\rangle$, which freezes the context so that the expression may be evaluated correctly.
 
 ## Syntax
 $$
@@ -38,8 +38,8 @@ Notes:
 
 ### Helpers
 - $arity(f)$ tells us the number of patterns on $f$.
-- $push(C)$ adds an empty outer frame to $vars$, $pop(C)$ removes the outermost frame
-- $declare(C,x,b)$ binds $x \to b$ in the outermost frame, replacing an existing binding of $x$ if one exists.
+- $push(C)$ adds an empty outer frame to $vars$, $pop(C)$ removes the innermost frame
+- $declare(C,x,b)$ binds $x \to b$ in the innermost frame, replacing an existing binding of $x$ if one exists.
 - $freeze_C(e)$ returns $e$ if e is a literal or closure, and otherwise returns $\langle e,C\rangle$. 
 - $update(C,x,b)$ 
 
@@ -156,9 +156,49 @@ $$
 $$
 
 ## Functions
+Pattern matching is written as $C \vdash p \lhd c \Rightarrow \sigma$
+$$
+\textnormal{(Match-Wildcard)}\quad C \vdash \_ \lhd c \Rightarrow \emptyset
+\qquad
+\textnormal{(Match-Bind)}\quad C \vdash x \lhd c \Rightarrow \{x \to (guess_C(c), c)\}
+$$
 
+$$
+\textnormal{(Match-Literal)}\quad \dfrac{C \vdash c \to^* l}{C \vdash l \lhd c \Rightarrow \emptyset}
+\qquad
+\textnormal{(Match-Cons)}\quad \dfrac{C \vdash c \to^* K\langle c_1..c_n\rangle\quad C \vdash p_i \lhd c_i \Rightarrow \sigma_i (1 \leq i \leq n)}
+{C \vdash K[p_1..p_n] \lhd c \Rightarrow \sigma_1 \cup \dots \cup \sigma_n}
+$$
+Note: Literal and constructor patterns force an evaluation of their argument.
 
+### Calls
+$$
+\textnormal{(Call)}\quad C \vdash f(e_1..e_n) \to \{S_b; \texttt{return}\ e_r\}_{Cf}
+\qquad 
+\textnormal{if } n = arity(f)\ \textnormal{using the first appropriate clause in source order with n patterns}
+$$
+A call with more than $arity(f)$ arguments is stuck and fails.
+Similarly, if no pattern match can be found, we're also stuck.
 
+$$
+\textnormal{(Call-Partial)}\quad C \vdash f(e_1..e_n) \to f\langle freeze(e_1)..freeze(e_n)\rangle
+\qquad
+\textnormal{if}\ f \in funcs \textnormal{and}\ n < arity(f)
+$$
+
+$$
+\textnormal{(Partial-App)}\quad C \vdash f(e_1..e_n) \to g(c_1..c_k, freeze(e_1)..freeze(e_n))
+\qquad
+\textnormal{if}\ f \notin funcs \textnormal{ and the types match}
+$$
+
+### Function body
+$$
+\textnormal{(Body)}\quad \dfrac{\langle S,C_f\rangle \to \langle S',C'_f\rangle}
+{C \vdash \{S; \texttt{return}\ e\}_{Cf} \to \{S'; \texttt{return}\ e\}_{C'_f}}
+\qquad
+\textnormal{(Return)}\quad C \vdash \{\epsilon ; \texttt{return}\ e\}_{C_f} \to \langle e, C_f\rangle
+$$
 
 ## Statements
 $$
@@ -189,16 +229,16 @@ $$
 \textnormal{(If-Exp)}\quad \dfrac{C \vdash e \to e'}{\langle \texttt{if }(e) \{S_1\} \texttt{else } \{S_2\};S,C\rangle \to \langle \texttt{if }(e')\{S_1\} \texttt{else }\{S_2\};S,C\rangle}
 $$
 $$
-\textnormal{(If-True)}\quad \langle \texttt{if }(\texttt{true}) \{S_1\} \texttt{else } \{S_2\};S,C\rangle \to \langle S_1\dot (pop;S), push(C)\rangle
+\textnormal{(If-True)}\quad \langle \texttt{if }(\texttt{true}) \{S_1\} \texttt{else } \{S_2\};S,C\rangle \to \langle S_1\cdot (pop;S), push(C)\rangle
 $$
 $$
-\textnormal{(If-False)}\quad \langle \texttt{if }(\texttt{false}) \{S_1\} \texttt{else } \{S_2\};S,C\rangle \to \langle S_2\dot (pop;S), push(C)\rangle
+\textnormal{(If-False)}\quad \langle \texttt{if }(\texttt{false}) \{S_1\} \texttt{else } \{S_2\};S,C\rangle \to \langle S_2\cdot (pop;S), push(C)\rangle
 $$
 
 ### Function & Type Definition
 $$
 \textnormal{(Fun)}\quad \langle T\ \texttt{function}\ f\ \bar p = \{S_b\ \texttt{return}\ e;\};S,C\rangle
-\to \langle S,C[\ functions(f) := (T, cl \dot [(\bar p , S_b, e)])\ ]\rangle
+\to \langle S,C[\ funcs(f) := (T, cl \cdot [(\bar p , S_b, e)])\ ]\rangle
 $$
 This works if $f$ is a new function or if pattern clauses already exist in the context. New definitions go at the end to assure source-order matches. 
 
