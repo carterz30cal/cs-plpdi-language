@@ -1,0 +1,11 @@
+/*
+easy implementation of factorials using pattern matching
+doesn't work for negative inputs!
+*/
+
+int function factorial 0 = 1;
+int function factorial 1 = 1; // unnecessary but like 0.0000001% faster
+int function factorial n = n * factorial(n - 1);
+
+let int number = inhale "n!: ";
+emit "result" factorial(number);
