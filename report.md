@@ -90,7 +90,8 @@ Sequence         S ::= ε | s; S
 A program is just the outermost `Sequence`.
 `...` abbreviates a set of the prefix letter, so `e...` is a possibly empty list of expressions, which is comma-separated for expressions and space-separated for the function patterns. 
 
-*I haven't got round to the operational semantics yet, i spent too long working on the interpreter and parser.*
+## Operational Semantics
+For the full operational semantics, please see `operational-semantics.md`.
 
 ## Implementation Details
 The interpreter is written in Haskell, which seemed like a natural fit given both the similar style of the language I wanted to make and also how easily it works for making ASTs. I also found Cabal very nice to work with when developing the parser!

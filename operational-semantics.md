@@ -21,19 +21,24 @@ where
 - $types$: type declarations
 
 To lookup an expression in the context, I'll write $C(x)$, which first returns $imms(x)$, if present, otherwise it'll return the variable binding in the first frame of $vars$ that contains $x$. 
-Stored expressions are closed, either by being a literal value, or through a closure $\langle{e, C`}\rangle$, which freezes the context so that the expression may be evaluated correctly.
+Stored expressions are closed, either by being a literal value, or through a closure $\langle{e, C'}\rangle$, which freezes the context so that the expression may be evaluated correctly.
 
 ### Syntax
 $$
-\textnormal{Closures  }c ::= \langle{e, C`}\rangle
+\begin{array}{lrcl}
+\textnormal{Closures} & c & ::= & \langle e, C \rangle \\
+\textnormal{Values} & v & ::= & l \mid K\langle c_1, \dots, c_n \rangle \mid f\langle c_1, \dots, c_k \rangle \quad (k < arity(f)) \\
+\textnormal{Expressions} & e & ::= & \dots \mid c \mid \{S;\ \texttt{return}\ e\}_C \\
+\textnormal{Statements} & s & ::= & \dots \mid \texttt{pop} \mid \texttt{loop}(e,s,S) \\
+\end{array}
 $$
-$$
-\textnormal{Values    }v ::= l \;|\; K[c_1,...,c_n] \;|\; f\langle{c_1,...,c_k}\rangle\textnormal{  (k < arity of }f\textnormal{)}
-$$
+Notes:
+- $\{S; \texttt{return} e\}$ is a function body, still within its context $C$. 
+- $\texttt{pop}$ closes up a block scope
 
 ## Judgement forms
-- $C \vdash e \to e`$: given the context $C$, expression $e$ evaluates one step to $e`$. Context is read-only here.
-- $\langle{S,C}\rangle \to \langle{S`,C`}\rangle$: given a statement $S$, execute one step to the next statement $S`$ and update the context to $C'$
+- $C \vdash e \to e'$: given the context $C$, expression $e$ evaluates one step to $e`$. Context is read-only here.
+- $\langle{S,C}\rangle \to \langle{S',C'}\rangle$: given a statement $S$, execute one step to the next statement $S`$ and update the context to $C'$
 
 When we get to $\langle{\epsilon, C}\rangle$, the program is finished. 
 Unsteppable expressions that aren't values are erroneous. In the interpreter, this evaluates to `Nothing`.
@@ -42,3 +47,13 @@ Unsteppable expressions that aren't values are erroneous. In the interpreter, th
 $$
 \textnormal{(Var)}\quad C \vdash x \to e \quad \textnormal{if }C(x)=(T,e)
 $$
+
+### Closures
+$$
+\textnormal{(Clo)}\quad \dfrac{C'\vdash e \to e'}{C\vdash \langle{e,C'}\rangle{} \to \langle{e',C'}\rangle{}}
+$$
+
+$$
+\textnormal{(Clo-Val)}\quad C \vdash \langle{v, C'}\rangle{}\to v
+$$
+
