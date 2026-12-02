@@ -110,14 +110,13 @@ Also included are rough examples of a dictionary type, a pair type and a few bas
 This project was made with some AI usage! 
 My original syntax.txt file was written entirely by hand, as I wanted to structure my proposal in my head before getting an agent involved. The final report syntax was drafted by an AI using my existing syntax.txt and the interpreter code, then revised by me, as my original proposal in full Backus-Naur form was quite hard to read.
 
-The interpreter has some AI involvement, as I got further into the insanity of monads I found myself debugging with GPT-6 a fair bit. However the code was still majority written by myself, besides some smaller helper functions.
-One section of the interpreter had the most AI usage, the type inference code, as that was both not necessary for the project and also fairly complicated, so I figured it was worth the usage there to save time and effort. I made an initial prototype without AI (the version present in the draft), but it had some fairly deep flaws so I improved it using an agent. 
+The operational semantics were produced with some AI assistance, as there ended up being quite a few different operations necessary to define/explain the language owing to its complexity. 
 
-The parser had the most involvement, as it also delves into monad use a fair bit and I'll admit I didn't have the best understanding of this section of Haskell, as well as using an entirely new library for the first time! 
+The interpreter and syntax haskell files were mostly handwritten, with a small bit of help debugging issues as I went through it. This excludes the type inference code, as the original solution I implemented for this was somewhat naive and didn't work especially well, so I decided to see what claude could come up with. This worked out very well, and I'm happy with my attempt at implementing it before letting an AI take a crack at it.
 
-The preprocessor/loader was mostly AI generated, as it's not at all required for the coursework and I just thought it'd be fun.
+The parser had some level of involvement from the beginning, mostly to give me a tutorial on Megaparsec and a refresher on monads, not to mention I implemented it before we covered it in the module, which may not have been the best move but here we are. The preprocessor/loader was mostly AI generated, as its not even slightly necessary and I just thought it would be a fun addition.
 
-The wording of the report is my own and hand written, but the final syntax and operational semantics had some AI involvement.
+The wording of the report is my own and entirely hand written, but the final syntax and operational semantics had some AI involvement.
 
 ## Collaboration
 I did not discuss my project with any current PLPDI students. I did, however, send a very excited message to several current & former students when my parser worked for the first time and then a further message when I thought it was bugged when it actually turned out that I had just coded the fibonacci sequence in my language wrong. 
