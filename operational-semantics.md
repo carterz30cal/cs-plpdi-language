@@ -173,24 +173,47 @@ $$
 
 $$
 \textnormal{(Let-Assign)}\quad \langle \texttt{let}\,T\,x=e;\,S,C\rangle \to \langle S,declare(C,x,(T, freeze_c(e)))\rangle
-\qquad \textnormal{if the inferred type of e ~ T}
+\qquad \textnormal{if the inferred type of e can be coerced to T}
 $$
 
 $$
 \textnormal{(Assign)}\quad \langle x=e;S,C\rangle \to \langle S, update(C,x,(T_x,\langle e,C\rangle))\rangle
-\qquad \textnormal{if the guessed type of e ~ T_x}
+\qquad \textnormal{if the guessed type of e can be coerced to }T_x
 $$
-#### Output
+### Output
 $$
 \textnormal{(Emit)}\quad \langle \texttt{emit "s"}\,e;S,C \rangle \to \langle S,C\rangle \textnormal{if }C \vdash e \to v
 $$
-#### Conditionals
+### Conditionals
 $$
 \textnormal{(If-Exp)}\quad \dfrac{C \vdash e \to e'}{\langle \texttt{if }(e) \{S_1\} \texttt{else } \{S_2\};S,C\rangle \to \langle \texttt{if }(e')\{S_1\} \texttt{else }\{S_2\};S,C\rangle}
 $$
 $$
-\textnormal{(If-True)}\quad \langle \texttt{if }(\textttt{true}) \{S_1\} \texttt{else } \{S_2\};S,C\rangle \to \langle S_1\dot (pop;S), push(C)\rangle
+\textnormal{(If-True)}\quad \langle \texttt{if }(\texttt{true}) \{S_1\} \texttt{else } \{S_2\};S,C\rangle \to \langle S_1\dot (pop;S), push(C)\rangle
 $$
 $$
-\textnormal{(If-False)}\quad \langle \texttt{if }(\textttt{false}) \{S_1\} \texttt{else } \{S_2\};S,C\rangle \to \langle S_2\dot (pop;S), push(C)\rangle
+\textnormal{(If-False)}\quad \langle \texttt{if }(\texttt{false}) \{S_1\} \texttt{else } \{S_2\};S,C\rangle \to \langle S_2\dot (pop;S), push(C)\rangle
 $$
+
+### Function & Type Definition
+$$
+\textnormal{(Fun)}\quad \langle T\ \texttt{function}\ f\ \bar p = \{S_b\ \texttt{return}\ e;\};S,C\rangle
+\to \langle S,C[\ functions(f) := (T, cl \dot [(\bar p , S_b, e)])\ ]\rangle
+$$
+This works if $f$ is a new function or if pattern clauses already exist in the context. New definitions go at the end to assure source-order matches. 
+
+$$
+\textnormal{(Type)}\quad \langle \texttt{type}\ D\ \bar t = K_1(\bar T_1)\ \texttt{or}\ \dots \ K_m(\bar T_m);S,C\rangle 
+\to \langle S,C'\rangle
+\qquad
+\textnormal{if } D \notin types
+$$
+This adds $D$ to the types list in the context, and $K$ to the constructors list also in the context.
+
+### Error
+$$
+\textnormal{(Err)}\quad \langle s;S,C\rangle \to_{err} \langle S,C\rangle
+\qquad \textnormal{if no other rule can be applied}
+$$
+Basically the program just skips the statement and carries on (not best practice i know). 
+

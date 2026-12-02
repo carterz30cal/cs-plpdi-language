@@ -110,7 +110,7 @@ Also included are rough examples of a dictionary type, a pair type and a few bas
 This project was made with some AI usage! 
 My original syntax.txt file was written entirely by hand, as I wanted to structure my proposal in my head before getting an agent involved. The final report syntax was drafted by an AI using my existing syntax.txt and the interpreter code, then revised by me, as my original proposal in full Backus-Naur form was quite hard to read.
 
-The operational semantics were produced with some AI assistance, as there ended up being quite a few different operations necessary to define/explain the language owing to its complexity. 
+The operational semantics were produced with some AI assistance, as there ended up being quite a few different operations necessary to define/explain the language owing to its complexity. The Latex was painstakingly handwritten despite me wanting to tear my hair out.
 
 The interpreter and syntax haskell files were mostly handwritten, with a small bit of help debugging issues as I went through it. This excludes the type inference code, as the original solution I implemented for this was somewhat naive and didn't work especially well, so I decided to see what claude could come up with. This worked out very well, and I'm happy with my attempt at implementing it before letting an AI take a crack at it.
 
