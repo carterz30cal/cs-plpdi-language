@@ -63,7 +63,7 @@ $$
 $$
 
 ### Arithmetic
-I'm defining $\oplus \in \{+,-,*,/,\%,\hat{}\,\}$, to be concise and avoid repetition.
+I'm defining $\oplus \in \{+,-,*,/,\%,\hat{}\,\}$, to be concise and avoid repetition. Also use Op-L, Op-R for the comparisons in the next section
 $$
 \textnormal{(Op-L)}\quad \dfrac{C \vdash e_1 \to e_1'}{C \vdash e_1 \oplus e_2 \to e_1' \oplus e_2}
 \qquad
@@ -82,4 +82,45 @@ $$
 \textnormal{(Neg-Exp)}\quad \dfrac{C \vdash e \to e'}{C \vdash -e \to -e'}
 \qquad
 \textnormal{(Neg-Num)}\quad C \vdash -n \to (-n)
+$$
+
+### Comparison/Booleans
+$$
+\textnormal{(Not-E)}\quad \dfrac{C \vdash e \to e'}{C \vdash !e \to !e'}
+\qquad
+\textnormal{(Not-True)}\quad !\texttt{true} \to \texttt{false}
+\qquad
+\textnormal{(Not-False)}\quad !\texttt{false} \to \texttt{true}
+$$
+
+$$
+\textnormal{(And-L)}\quad \dfrac{C \vdash e_1 \to e'_1}{C \vdash e_1 \&\& e_2 \to e'_1 \&\& e_2}
+\qquad 
+\textnormal{(And-False)}\quad C \vdash \texttt{false} \&\& e_2 \to \texttt{false}
+$$
+$$
+\textnormal{(And-R)}\quad \dfrac{C \vdash e_2 \to e'_2}{C \vdash \texttt{true} \&\& e_2 \to \texttt{true} \&\& e'_2}
+\qquad
+\textnormal{(And-True)}\quad C \vdash \texttt{true} \&\& b \to b
+$$
+
+$$
+\textnormal{(Or-L)}\quad \dfrac{C \vdash e_1 \to e'_1}{C \vdash e_1 \mid\mid e_2 \to e'_1 \mid\mid e_2}
+\qquad 
+\textnormal{(Or-True)}\quad C \vdash \texttt{true} \mid\mid e_2 \to \texttt{true}
+$$
+$$
+\textnormal{(Or-R)}\quad \dfrac{C \vdash e_2 \to e'_2}{C \vdash \texttt{false} \mid\mid e_2 \to \texttt{false} \mid\mid e'_2}
+\qquad
+\textnormal{(Or-False)}\quad C \vdash \texttt{false} \mid\mid b \to b
+$$
+
+Both of these are short circuiting
+
+#### Ordering
+Here $\oplus$ becomes $\oplus \in \{<, \leq, >, \geq\}$. Step with Op-L, Op-R.
+$$
+\textnormal{(Comp)}\quad C \vdash n_1 \oplus n_2 \to b
+\qquad
+\textnormal{where}\, n_1,n_2\, \textnormal{are either both integers or floats, and }\, b = (n_1 \oplus n_2)
 $$
