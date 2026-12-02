@@ -134,3 +134,17 @@ $$
 \qquad
 \textnormal{Not-Eq is the same with inverted results}
 $$
+
+### Inhale
+$$
+\textnormal{(Inhale)}\quad C \vdash \texttt{inhale "s"} \to e
+\qquad
+\textnormal{showing a prompt and assuming the response is parsed correctly}
+$$
+
+### Constructors
+$$
+\textnormal{(Con)}\quad C \vdash K[e_1,\dots,e_n] \to K \langle \langle e_1,C\rangle,\dots,\langle e_n,C\rangle \rangle
+\qquad
+\textnormal{if K is declared with n fields}
+$$
