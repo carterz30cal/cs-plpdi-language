@@ -124,3 +124,13 @@ $$
 \qquad
 \textnormal{where}\, n_1,n_2\, \textnormal{are either both integers or floats, and }\, b = (n_1 \oplus n_2)
 $$
+
+$$
+\textnormal{(Eq)}\quad C \vdash v_1 == v_2 \to
+\begin{cases}
+\texttt{true} & \textnormal{if } v_1 \equiv_C v_2 \\
+\texttt{false} & \textnormal{otherwise}
+\end{cases}
+\qquad
+\textnormal{Not-Eq is the same with inverted results}
+$$
