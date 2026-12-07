@@ -30,8 +30,8 @@ equality (Just (ResultConstruct n xs)) (Just (ResultConstruct m ys)) context
         ry <- evaluate y context
         equality rx ry context
 
-equality Nothing _ = pure False
-equality _ Nothing = pure False
+equality Nothing _ _ = pure False
+equality _ Nothing _ = pure False
 equality _ _ _ = pure False
 
 
